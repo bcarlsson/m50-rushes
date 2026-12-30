@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "M50 Rushes",
+  "version": "0.1.0",
+  "identifier": "local.m50.rushes",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "M50 Rushes", "width": 1440, "height": 860, "minWidth": 1040, "minHeight": 620, "backgroundColor": "#131416" }],
+    "security": { "csp": "default-src 'self'; img-src 'self' blob:; media-src 'self' blob: clip: http://clip.localhost; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost clip: http://clip.localhost" }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png"] }
+}

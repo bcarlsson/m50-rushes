@@ -1,0 +1,10 @@
+build/
+src-tauri/target/
+src-tauri/gen/
+*.MMR
+*.CR3
+*.mp4
+*.mov
+*.dng
+*.wav
+*.log

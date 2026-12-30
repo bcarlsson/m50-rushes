@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>M50 Rushes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="bin">
+  <h1>M50 Rushes</h1>
+  <div class="two"><button id="openfiles">Open clips</button><button id="openfolder">Open folder</button></div>
+  <div id="clips" role="listbox" aria-label="Clips" tabindex="0"></div>
+</aside>
+
+<main>
+  <header class="bar">
+    <h2 id="name"></h2><span id="facts"></span><span class="grow"></span>
+    <span id="flat"></span>
+    <button id="scopes" aria-pressed="true" title="S" hidden>Graphs</button>
+    <button id="before" aria-pressed="false" title="B" hidden>Before</button>
+  </header>
+  <section id="stage">
+    <div id="scroll"><canvas id="picture" hidden></canvas></div>
+    <div id="empty"><h2>Open a clip to begin</h2><p>Choose RAW clips (.MMR) from the camera, or a folder with clips. They are only read, never changed.</p></div>
+    <p id="say" role="status"></p>
+  </section>
+  <section id="graphs" hidden>
+    <figure><figcaption>Waveform</figcaption><canvas id="wave" role="img" aria-label="Waveform: brightness from left to right in the picture"></canvas></figure>
+    <figure><figcaption>Histogram</figcaption><canvas id="histo" role="img" aria-label="Histogram: how much of the picture is dark or bright"></canvas></figure>
+    <div id="lost">
+      <p title="At least one colour was brighter than the camera can record. No adjustment brings it back"><i class="cam"></i>Blown in the camera <output id="l1"></output></p>
+      <p title="The camera has it, but in this picture a colour is at the very top: lower the exposure or the highlights, or export flat"><i class="pic"></i>Blown in this picture <output id="l2"></output></p>
+      <p title="Black, without any detail"><i class="blk"></i>Black <output id="l4"></output></p>
+      <button id="zebra" class="small" aria-pressed="false" title="C">Show in picture</button>
+    </div>
+  </section>
+  <div id="transport" hidden>
+    <button id="play" aria-label="Play" title="Space"><svg viewBox="0 0 16 16"><path id="playicon" d="M4 2l10 6-10 6z"/></svg></button>
+    <output id="time">00:00:00</output>
+    <input id="place" type="range" min="0" value="0" step="1" aria-label="Place in the clip">
+    <span id="length"></span>
+  </div>
+</main>
+
+<aside id="tools">
+  <fieldset id="look" disabled>
+    <section>
+      <div class="head"><h3>Light</h3><button id="auto" class="small" title="Neutral light, guessed from the clip">Guess</button><button id="pick" class="small" aria-pressed="false">Pick grey</button></div>
+      <div data-key="kelvin" data-name="Temperature" data-min="2000" data-max="10000" data-step="50"></div>
+      <div data-key="tint" data-name="Tint" data-min="-60" data-max="60"></div>
+    </section>
+    <section>
+      <div class="head"><h3>Tone</h3></div>
+      <div data-key="exposure" data-name="Exposure" data-min="-4" data-max="4" data-step="0.05"></div>
+      <div data-key="contrast" data-name="Contrast"></div>
+      <div data-key="highlights" data-name="Highlights"></div>
+      <div data-key="shadows" data-name="Shadows"></div>
+      <div data-key="blacks" data-name="Blacks"></div>
+      <div data-key="saturation" data-name="Saturation"></div>
+    </section>
+    <section>
+      <div class="head"><h3>LUT</h3><button id="ownlut" class="small">Open</button></div>
+      <select id="film" aria-label="LUT"><option value="">None</option></select>
+      <label id="maderow" hidden>LUT expects <select id="made"><option value="rec709">Finished picture (Rec. 709)</option><option value="logc3">ARRI LogC3</option><option value="slog3">Sony S-Log3, S-Gamut3.Cine</option></select></label>
+    </section>
+    <div class="three"><button id="copy">Copy</button><button id="paste" disabled>Paste</button><button id="reset">Reset</button></div>
+  </fieldset>
+  <section id="out">
+    <div class="head"><h3>Export</h3></div>
+    <label>Format <select id="format"><option value="h264">MP4 (H.264)</option><option value="h265">MP4, 10 bits (H.265)</option><option value="prores">MOV (ProRes)</option><option value="dng">CinemaDNG and WAV</option></select></label>
+    <label data-for="h264 h265 prores">Size <select id="size"><option value="hd"></option><option value="full"></option></select></label>
+    <label data-for="prores">Picture <select id="log"><option value="">Finished, as shown</option><option value="logc3">Flat, ARRI LogC3</option><option value="clog3">Flat, Canon Log 3</option><option value="slog3">Flat, Sony S-Log3</option></select></label>
+    <label data-for="prores">Kind <select id="kind"><option value="lt">422 LT</option><option value="422">422</option><option value="hq" selected>422 HQ</option><option value="4444">4444</option></select></label>
+    <label data-for="h264 h265">Quality <select id="quality"><option value="0">Small file</option><option value="1">Good</option><option value="2" selected>High</option><option value="3">Very high</option><option value="own">Own bitrate</option></select></label>
+    <label data-for="h264 h265" id="mbitrow">Bitrate <span class="unit"><input id="mbit" type="number" min="0.5" max="400" step="any" value="25"> Mbit/s</span></label>
+    <label data-for="dng">Files <select id="compressed"><option value="yes">Compressed, lossless</option><option value="no">Not compressed</option></select></label>
+    <details data-for="h264 h265 prores"><summary>More</summary>
+      <label data-for="h264 h265">Encoder <select id="speed"><option value="fast">Fast, larger file</option><option value="medium" selected>Medium</option><option value="slow">Slow, smaller file</option></select></label>
+      <label data-for="h264 h265">Sound <select id="sound"><option value="128">128 kbit/s</option><option value="192">192 kbit/s</option><option value="256" selected>256 kbit/s</option><option value="320">320 kbit/s</option></select></label>
+      <label data-for="h264 h265 prores">Debayer <select id="debayer"><option value="amaze">AMaZE</option><option value="rcd">RCD</option><option value="lmmse">LMMSE</option><option value="igv">IGV</option></select></label>
+    </details>
+    <label>Save in <button id="outdir" title="Choose another folder"></button></label>
+    <p id="hint"></p>
+    <button id="export" class="primary" disabled>Export</button>
+    <div id="jobs"></div>
+    <div class="two" id="after" hidden><button id="show">Show files</button><button id="stop">Stop</button></div>
+  </section>
+</aside>
+<script src="app.js"></script>
+</body>
+</html>
